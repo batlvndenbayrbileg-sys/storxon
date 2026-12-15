@@ -22,11 +22,11 @@ export default function WorkGallery() {
         <h2 id="gallery-title" className="text-3xl font-black tracking-tight sm:text-4xl">Сургалтын төгсгөлд бүтээх зүйлс</h2>
         <p className="mt-4 text-muted">Доорх нь сургалтаар бүтээж болох жишээ төслүүд юм.</p>
       </div>
-      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="snap-rail sm:grid-cols-2 lg:grid-cols-3">
         {WORKS.map((w, i) => (
-          <li key={w.title} data-d={`${i * 60}ms`} className="reveal overflow-hidden rounded-3xl border border-line bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-500/10">
+          <li key={w.title} data-d={`${i * 60}ms`} className="reveal spot group overflow-hidden rounded-3xl border border-line bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-violet-500/10">
             <div aria-hidden className={`grid h-32 place-items-center bg-gradient-to-br ${w.tone}`}>
-              <w.icon className="size-10 text-violet-600" />
+              <w.icon className="size-10 text-violet-600 transition-transform duration-500 group-hover:scale-125 group-hover:-rotate-6" />
             </div>
             <div className="p-6">
               <h3 className="text-lg font-bold">{w.title}</h3>

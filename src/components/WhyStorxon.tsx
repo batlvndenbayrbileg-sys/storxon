@@ -16,14 +16,14 @@ export default function WhyStorxon() {
         <h2 id="why-title" className="text-3xl font-black tracking-tight sm:text-4xl">Яагаад Storxon?</h2>
         <p className="mt-4 text-muted">Видео үзээд дуусдаггүй, өөрөө бүтээж сурдаг платформ.</p>
       </div>
-      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
         {REASONS.map((r, i) => (
-          <li key={r.title} data-d={`${i * 70}ms`} className="reveal rounded-3xl border border-line bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-500/10">
-            <span aria-hidden className="mb-5 grid size-12 place-items-center rounded-2xl bg-brand shadow-md shadow-violet-500/25">
-              <r.icon className="size-6" />
+          <li key={r.title} data-d={`${i * 70}ms`} className="reveal spot group rounded-3xl border border-line bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-violet-200 hover:shadow-lg hover:shadow-violet-500/10 sm:p-6">
+            <span aria-hidden className="mb-4 grid size-10 place-items-center rounded-2xl bg-brand shadow-md shadow-violet-500/25 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 sm:mb-5 sm:size-12">
+              <r.icon className="size-5 sm:size-6" />
             </span>
-            <h3 className="text-lg font-bold">{r.title}</h3>
-            <p className="mt-3 text-sm text-muted">{r.body}</p>
+            <h3 className="text-base font-bold leading-snug sm:text-lg">{r.title}</h3>
+            <p className="mt-2 text-[13px] leading-relaxed text-muted sm:mt-3 sm:text-sm">{r.body}</p>
           </li>
         ))}
       </ul>

@@ -7,6 +7,9 @@ import { useEffect } from "react";
  * - reveals: elements with class "reveal" fade/slide in when they enter view
  *   (optional per-element delay via data-d="120ms").
  * - parallax: elements with [data-parallax] drift as you scroll (data-speed).
+ * - chrome: toggles `sx-scrolled` on <html> once the page moves (header shadow)
+ *   and feeds --sx-progress (0..1) for the top reading-progress bar.
+ * - spotlight: cards with class "spot" get --mx/--my under a fine pointer.
  * The `fx` class is added to <html> by an inline script in the layout so the
  * hidden state is applied before first paint (no flash); this component only
  * animates. Both are disabled under prefers-reduced-motion.
@@ -38,12 +41,19 @@ export default function ScrollFX() {
       });
     }
 
-    // ---- parallax ----
+    // ---- parallax + scroll chrome ----
+    const root = document.documentElement;
     const items = Array.from(document.querySelectorAll<HTMLElement>("[data-parallax]"));
+    const parallaxOn = !reduce && items.length > 0;
     let raf = 0;
     const update = () => {
       raf = 0;
       const vh = window.innerHeight;
+      const y = window.scrollY;
+      root.classList.toggle("sx-scrolled", y > 8);
+      const max = root.scrollHeight - vh;
+      root.style.setProperty("--sx-progress", max > 0 ? Math.min(1, y / max).toFixed(4) : "0");
+      if (!parallaxOn) return;
       for (const el of items) {
         const speed = parseFloat(el.dataset.speed || "0.15");
         const rect = el.getBoundingClientRect();
@@ -53,19 +63,28 @@ export default function ScrollFX() {
       }
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-    const parallaxOn = !reduce && items.length > 0;
-    if (parallaxOn) {
-      update();
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll);
-    }
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+
+    // ---- cursor spotlight on .spot cards (mouse/trackpad only) ----
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const onPointer = (e: PointerEvent) => {
+      const card = (e.target as Element | null)?.closest?.<HTMLElement>(".spot");
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      card.style.setProperty("--my", `${e.clientY - r.top}px`);
+    };
+    if (finePointer && !reduce) document.addEventListener("pointermove", onPointer, { passive: true });
 
     return () => {
       io?.disconnect();
-      if (parallaxOn) {
-        window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("resize", onScroll);
-      }
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      document.removeEventListener("pointermove", onPointer);
+      root.classList.remove("sx-scrolled");
+      root.style.removeProperty("--sx-progress");
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);
