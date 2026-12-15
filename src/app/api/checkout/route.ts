@@ -7,6 +7,8 @@ import { priceOf, planName, type PlanId } from "@/lib/pricing";
 const PLANS = new Set(["standard", "pro"]);
 const SEGMENTS = new Set(["highschool", "student", "business", "career", "other"]);
 const ALLOWED = new Set(["name", "email", "phone", "plan", "segment", "company"]);
+/** Shown when the order database can't be reached. Nothing was saved and nothing was charged. */
+const UNAVAILABLE = "Бүртгэлийн систем түр ажиллахгүй байна. Таны мэдээлэл хадгалагдаагүй, төлбөр авагдаагүй. Хэсэг хугацааны дараа дахин оролдоно уу, эсвэл бидэнд бичээрэй.";
 
 // small per-instance limiter: 5 checkouts / minute / IP
 const hits = new Map<string, number[]>();
@@ -33,19 +35,33 @@ export async function POST(req: Request) {
   const segment = String(body.segment ?? "other");
 
   if (name.length < 2) return NextResponse.json({ error: "Нэрээ оруулна уу." }, { status: 400 });
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return NextResponse.json({ error: "Имэйл хаягаа зөв оруулна уу. Сургалт руу нэвтрэх холбоос энэ хаяг руу очно." }, { status: 400 });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return NextResponse.json({ error: "Имэйл хаягаа зөв оруулна уу. Төлбөрийн дараа энэ имэйлээрээ бүртгэл үүсгэж хичээлдээ орно." }, { status: 400 });
   if (!/^\d{8}$/.test(phone)) return NextResponse.json({ error: "8 оронтой утасны дугаар оруулна уу." }, { status: 400 });
   if (!PLANS.has(plan)) return NextResponse.json({ error: "Багцаа сонгоно уу." }, { status: 400 });
 
-  const db = supabaseAdmin();
   const amount = priceOf(plan as PlanId);
   const callback_token = randomBytes(24).toString("hex");
-  const { data: order, error } = await db.from("orders")
-    .insert({ plan, name, email, phone, segment: SEGMENTS.has(segment) ? segment : "other", amount, callback_token })
-    .select("id").single<{ id: string }>();
+  let db: ReturnType<typeof supabaseAdmin>;
+  let order: { id: string } | null = null;
+  let error: { code?: string; message?: string } | null = null;
+  try {
+    db = supabaseAdmin();
+    ({ data: order, error } = await db.from("orders")
+      .insert({ plan, name, email, phone, segment: SEGMENTS.has(segment) ? segment : "other", amount, callback_token })
+      .select("id").single<{ id: string }>());
+  } catch (e) {
+    // Missing env (supabaseAdmin throws) or a thrown network error.
+    console.error("order insert failed", e);
+    return NextResponse.json({ error: UNAVAILABLE }, { status: 503 });
+  }
   if (error || !order) {
     console.error("order insert failed", error);
-    return NextResponse.json({ error: "Алдаа гарлаа. Дахин оролдоно уу." }, { status: 500 });
+    // No Postgres error code means the database was never reached (paused project, wrong URL, network).
+    const unreachable = !error?.code;
+    return NextResponse.json(
+      { error: unreachable ? UNAVAILABLE : "Бүртгэлийг хадгалж чадсангүй. Мэдээллээ шалгаад дахин оролдоно уу." },
+      { status: unreachable ? 503 : 500 },
+    );
   }
 
   try {

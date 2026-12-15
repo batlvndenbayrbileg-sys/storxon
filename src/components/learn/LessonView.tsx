@@ -68,12 +68,12 @@ function estimateMinutes(l: Lesson): number {
 }
 
 const MODULE_ACCENTS = [
-  { border: "border-violet-500", text: "text-violet-600", bar: "bg-violet-500" },
-  { border: "border-orange-500", text: "text-orange-600", bar: "bg-orange-500" },
-  { border: "border-sky-500", text: "text-sky-600", bar: "bg-sky-500" },
-  { border: "border-amber-500", text: "text-amber-600", bar: "bg-amber-500" },
-  { border: "border-emerald-500", text: "text-emerald-600", bar: "bg-emerald-500" },
-  { border: "border-rose-500", text: "text-rose-600", bar: "bg-rose-500" },
+  { border: "border-violet-500", text: "text-violet-600", bar: "bg-violet-500", hero: "from-violet-600 via-indigo-600 to-blue-600" },
+  { border: "border-orange-500", text: "text-orange-600", bar: "bg-orange-500", hero: "from-orange-500 via-rose-500 to-pink-600" },
+  { border: "border-sky-500", text: "text-sky-600", bar: "bg-sky-500", hero: "from-sky-500 via-blue-600 to-indigo-600" },
+  { border: "border-amber-500", text: "text-amber-600", bar: "bg-amber-500", hero: "from-amber-500 via-orange-500 to-red-500" },
+  { border: "border-emerald-500", text: "text-emerald-600", bar: "bg-emerald-500", hero: "from-emerald-500 via-teal-600 to-cyan-600" },
+  { border: "border-rose-500", text: "text-rose-600", bar: "bg-rose-500", hero: "from-rose-500 via-fuchsia-600 to-violet-600" },
 ];
 
 export default function LessonView({
@@ -313,129 +313,146 @@ export default function LessonView({
         onClose={closeDrawer}
       />
       <article className="min-w-0 max-w-3xl flex-1">
-      <header className={`mb-6 border-l-4 pl-4 ${accent.border}`}>
-        {lessons.length > 0 && (
-          <div className="mb-4 flex items-center gap-4 rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
-            <div
-              role="progressbar"
-              aria-label="Нийт хичээлийн явц"
-              aria-valuemin={0}
-              aria-valuemax={lessons.length}
-              aria-valuenow={finishedLessons}
-              className="relative h-16 w-16 shrink-0"
-            >
-              <svg viewBox="0 0 36 36" className="h-16 w-16 -rotate-90" aria-hidden="true">
-                <circle cx="18" cy="18" r="15.9155" fill="none" strokeWidth="3.5" className="stroke-zinc-100 dark:stroke-zinc-800" />
-                <circle
-                  cx="18"
-                  cy="18"
-                  r="15.9155"
-                  fill="none"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  pathLength={100}
-                  strokeDasharray={`${overallPct} 100`}
-                  className="stroke-violet-600 motion-safe:transition-[stroke-dasharray] motion-safe:duration-500"
-                />
-              </svg>
-              <span className="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-zinc-800 dark:text-zinc-100">
-                {Math.round(overallPct)}%
-              </span>
-            </div>
-            <div className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-              <div>Нийт явц</div>
-              <div className="font-medium text-zinc-500">
-                {finishedLessons}/{lessons.length} хичээл дууссан
+      <header className="mb-8 overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <div className={`relative overflow-hidden bg-gradient-to-br ${accent.hero} px-5 pt-5 pb-6 text-white sm:px-7 sm:pt-6 sm:pb-7`}>
+          <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-white/15 blur-2xl" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-20 left-1/3 size-48 rounded-full bg-black/10 blur-2xl" />
+          <div className="relative flex items-start justify-between gap-4">
+            <nav aria-label="Breadcrumb" className="min-w-0 text-xs font-semibold text-white/80">
+              <ol className="flex flex-wrap items-center gap-1.5">
+                <li>
+                  {hrefFor ? (
+                    <Link href={hrefBase ?? "/playground"} className="hover:text-white hover:underline">
+                      Хичээлүүд
+                    </Link>
+                  ) : (
+                    <span>Хичээлүүд</span>
+                  )}
+                </li>
+                <li aria-hidden="true" className="text-white/50">›</li>
+                <li>Модуль {lesson.module}</li>
+                <li aria-hidden="true" className="text-white/50">›</li>
+                <li aria-current="page" className="max-w-[12rem] truncate text-white/70 sm:max-w-[18rem]">
+                  {lesson.title}
+                </li>
+              </ol>
+            </nav>
+            {lessons.length > 0 && (
+              <div
+                role="progressbar"
+                aria-label="Нийт хичээлийн явц"
+                aria-valuemin={0}
+                aria-valuemax={lessons.length}
+                aria-valuenow={finishedLessons}
+                title={`Нийт явц: ${finishedLessons}/${lessons.length} хичээл`}
+                className="relative size-14 shrink-0"
+              >
+                <svg viewBox="0 0 36 36" className="size-14 -rotate-90" aria-hidden="true">
+                  <circle cx="18" cy="18" r="15.9155" fill="none" strokeWidth="3.5" className="stroke-white/25" />
+                  <circle
+                    cx="18"
+                    cy="18"
+                    r="15.9155"
+                    fill="none"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    pathLength={100}
+                    strokeDasharray={`${overallPct} 100`}
+                    className="stroke-white motion-safe:transition-[stroke-dasharray] motion-safe:duration-500"
+                  />
+                </svg>
+                <span className="absolute inset-0 flex items-center justify-center text-xs font-extrabold">
+                  {Math.round(overallPct)}%
+                </span>
               </div>
-              <div className="text-xs font-medium text-zinc-500" aria-live="polite">
-                {finishedLessons === lessons.length ? "Бүх хичээл дууслаа 🎉" : `${lessons.length - finishedLessons} хичээл үлдлээ`}
-              </div>
-              {hrefBase === "/playground" && finishedLessons === lessons.length && (
-                <Link href="/playground/certificate" className="mt-1 inline-block text-xs font-bold text-violet-600 hover:underline">
-                  Гэрчилгээ авах →
-                </Link>
-              )}
-            </div>
+            )}
           </div>
-        )}
-        <nav aria-label="Breadcrumb" className={`text-xs font-semibold uppercase tracking-wider ${accent.text}`}>
-          <ol className="flex flex-wrap items-center gap-1.5">
-            <li>
-              {hrefFor ? (
-                <Link href={hrefBase ?? "/playground"} className="hover:underline">
-                  Хичээлүүд
-                </Link>
-              ) : (
-                <span>Хичээлүүд</span>
-              )}
-            </li>
-            <li aria-hidden="true" className="text-zinc-400">›</li>
-            <li>Модуль {lesson.module}</li>
-            <li aria-hidden="true" className="text-zinc-400">›</li>
-            <li aria-current="page" className="max-w-[16rem] truncate text-zinc-500 normal-case tracking-normal">
-              {lesson.title}
-            </li>
-          </ol>
-        </nav>
-        {moduleLessons.length > 0 && (
-          <div className="mt-2 flex items-center gap-2 text-xs font-medium text-zinc-500">
-            <span className="whitespace-nowrap">
-              Модуль {lesson.module}: {moduleFinished}/{moduleLessons.length}
-            </span>
+          <h1 className="relative mt-3 text-2xl font-black leading-tight tracking-tight sm:text-[2rem]">{lesson.title}</h1>
+          <div className="relative mt-4 flex flex-wrap gap-2 text-xs font-semibold">
+            <span className="rounded-full bg-white/20 px-3 py-1 ring-1 ring-white/30 backdrop-blur">⏱ ~{estimateMinutes(lesson)} минут</span>
+            {gradeable > 0 && (
+              <span className="rounded-full bg-white/20 px-3 py-1 ring-1 ring-white/30 backdrop-blur">✍️ {gradeable} даалгавар</span>
+            )}
+            {moduleLessons.length > 0 && (
+              <span className="rounded-full bg-white/20 px-3 py-1 ring-1 ring-white/30 backdrop-blur">
+                Модуль {lesson.module}: {moduleFinished}/{moduleLessons.length} хичээл
+              </span>
+            )}
+            {lessons.length > 0 && (
+              <span className="rounded-full bg-white/20 px-3 py-1 ring-1 ring-white/30 backdrop-blur" aria-live="polite">
+                {finishedLessons === lessons.length ? "Бүх хичээл дууслаа 🎉" : `Нийт ${finishedLessons}/${lessons.length} дууссан`}
+              </span>
+            )}
+          </div>
+          {moduleLessons.length > 0 && (
             <div
               role="progressbar"
               aria-label={`Модуль ${lesson.module}-ийн явц`}
               aria-valuemin={0}
               aria-valuemax={moduleLessons.length}
               aria-valuenow={moduleFinished}
-              className="h-1.5 w-28 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800"
+              className="relative mt-4 h-1.5 overflow-hidden rounded-full bg-white/25"
             >
-              <div className={`h-full rounded-full transition-all ${accent.bar}`} style={{ width: `${modulePct}%` }} />
+              <div className="h-full rounded-full bg-white transition-all" style={{ width: `${modulePct}%` }} />
             </div>
-          </div>
-        )}
-        {moduleComplete && (
-          <div
-            role="status"
-            className="mt-3 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200"
-          >
-            <span aria-hidden>🏆</span>
-            <span>Баяр хүргэе! Модуль {lesson.module}-г бүрэн дуусгалаа.</span>
-          </div>
-        )}
-        {confetti && (
-          <div aria-hidden className="pointer-events-none fixed inset-0 z-[60] overflow-hidden motion-reduce:hidden">
-            {Array.from({ length: 36 }, (_, i) => (
-              <span
-                key={i}
-                className="sx-confetti"
-                style={{
-                  left: `${(i * 97) % 100}%`,
-                  background: ["#7c3aed", "#f59e0b", "#10b981", "#ec4899", "#3b82f6"][i % 5],
-                  animationDelay: `${(i % 9) * 0.1}s`,
-                  animationDuration: `${2 + (i % 5) * 0.4}s`,
-                }}
-              />
-            ))}
-          </div>
-        )}
-        <h1 className="mt-1 text-2xl font-extrabold text-zinc-900 sm:text-3xl dark:text-zinc-50">{lesson.title}</h1>
-        <div className="mt-1 text-sm font-medium text-zinc-500">⏱ ~{estimateMinutes(lesson)} минут</div>
-        {lesson.objectives.length > 0 && (
-          <div className="mt-4 rounded-xl border border-violet-200 bg-violet-50 p-4 dark:border-violet-900/40 dark:bg-violet-950/30">
-            <div className="text-xs font-bold uppercase tracking-wide text-violet-700 dark:text-violet-300">Суралцах зорилго</div>
-            <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-zinc-700 dark:text-zinc-300">
-              {lesson.objectives.map((o, i) => (
-                <li key={i}>{o}</li>
+          )}
+        </div>
+
+        <div className="space-y-4 p-5 sm:p-7">
+          {hrefBase === "/playground" && lessons.length > 0 && finishedLessons === lessons.length && (
+            <Link href="/playground/certificate" className="inline-block text-sm font-bold text-violet-600 hover:underline">
+              Гэрчилгээ авах →
+            </Link>
+          )}
+          {moduleComplete && (
+            <div
+              role="status"
+              className="mt-3 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200"
+            >
+              <span aria-hidden>🏆</span>
+              <span>Баяр хүргэе! Модуль {lesson.module}-г бүрэн дуусгалаа.</span>
+            </div>
+          )}
+          {confetti && (
+            <div aria-hidden className="pointer-events-none fixed inset-0 z-[60] overflow-hidden motion-reduce:hidden">
+              {Array.from({ length: 36 }, (_, i) => (
+                <span
+                  key={i}
+                  className="sx-confetti"
+                  style={{
+                    left: `${(i * 97) % 100}%`,
+                    background: ["#7c3aed", "#f59e0b", "#10b981", "#ec4899", "#3b82f6"][i % 5],
+                    animationDelay: `${(i % 9) * 0.1}s`,
+                    animationDuration: `${2 + (i % 5) * 0.4}s`,
+                  }}
+                />
               ))}
-            </ul>
-          </div>
-        )}
-        {gradeable > 0 && (
-          <div className="mt-3 text-sm font-medium text-zinc-500">
-            Явц: {doneCount}/{gradeable} даалгавар {complete && "· ✅ Дууссан"}
-          </div>
-        )}
+            </div>
+          )}
+          {lesson.objectives.length > 0 && (
+            <div>
+              <div className={`text-xs font-bold uppercase tracking-wide ${accent.text}`}>Энэ хичээлээр та</div>
+              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                {lesson.objectives.map((o, i) => (
+                  <li key={i} className="flex items-start gap-2.5 rounded-xl bg-zinc-50 px-3 py-2.5 text-sm text-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-200">
+                    <span aria-hidden className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-bold text-white ${accent.bar}`}>✓</span>
+                    <span>{o}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {gradeable > 0 && (
+            <div className="flex items-center gap-3 text-sm font-medium text-zinc-600 dark:text-zinc-300">
+              <span className="whitespace-nowrap">
+                Энэ хичээл: {doneCount}/{gradeable} даалгавар {complete && "· ✅ Дууссан"}
+              </span>
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800" aria-hidden>
+                <div className={`h-full rounded-full transition-all ${complete ? "bg-emerald-500" : accent.bar}`} style={{ width: `${Math.round((doneCount / gradeable) * 100)}%` }} />
+              </div>
+            </div>
+          )}
+        </div>
       </header>
 
       <div className="space-y-8">

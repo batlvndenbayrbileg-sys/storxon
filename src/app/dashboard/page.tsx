@@ -349,7 +349,7 @@ export default function Dashboard() {
                 <div className="flex justify-between gap-3"><dt className="text-muted">Багц</dt><dd className="font-semibold text-volt">{planLabel}</dd></div>
               </dl>
               <a href="/logout" className="mt-4 block rounded-xl border border-line px-4 py-2.5 text-center text-sm font-semibold text-muted hover:text-paper">Гарах</a>
-              <p className="mt-3 text-center text-xs text-muted">Урьдчилсан бүртгэл {PRESALE.closes} хүртэл</p>
+              {!PRESALE.deadlinePassed && <p className="mt-3 text-center text-xs text-muted">Урьдчилсан бүртгэл {PRESALE.closes} хүртэл</p>}
             </section>
           </aside>
         </div>

@@ -56,8 +56,15 @@ export default function PreorderForm({ prices, defaultPlan = "standard" }: { pri
       <div className="rounded-2xl border border-volt/40 bg-volt/10 p-6 text-center">
         <p className="text-lg font-semibold text-brand">Төлбөр амжилттай!</p>
         <p className="mt-2 text-sm text-muted">
-          Одоо энэ имэйлээрээ бүртгэл үүсгэнэ үү. Нууц үгээ тохируулмагц видео хичээлүүд нээгдэнэ.
+          Одоо {email ? <span className="font-semibold text-paper">{email}</span> : "энэ имэйл"} хаягаараа бүртгэл үүсгэнэ үү.
+          Нууц үгээ тохируулмагц хичээлүүд нээгдэнэ.
         </p>
+        <a
+          href={`/signup${email ? `?email=${encodeURIComponent(email)}` : ""}`}
+          className="mt-4 inline-block rounded-xl bg-brand px-5 py-3 font-semibold transition hover:opacity-90"
+        >
+          Бүртгэл үүсгэх
+        </a>
         <a
           href={`/signup?email=${encodeURIComponent(email)}`}
           className="mt-5 inline-block rounded-full bg-brand px-5 py-3 text-sm font-semibold hover:opacity-90"
@@ -149,9 +156,16 @@ export default function PreorderForm({ prices, defaultPlan = "standard" }: { pri
       >
         {status === "sending" ? "QR үүсгэж байна…" : "Бүртгүүлээд QPay-ээр төлөх"}
       </button>
-      {status === "error" && <p className="text-sm text-ember" role="alert">{message}</p>}
+      {status === "error" && (
+        <p className="text-sm text-ember" role="alert">
+          {message}{" "}
+          <a href="https://instagram.com/storxon" target="_blank" rel="noreferrer" className="font-semibold underline">
+            Instagram-аар бичих
+          </a>
+        </p>
+      )}
       <p className="text-xs text-muted">
-        Төлбөр хийгдмэгц видео хичээл рүү нэвтрэх холбоос имэйлээр очно. Таны мэдээллийг зөвхөн бүртгэлд ашиглана.
+        Төлбөр хийгдмэгц энэ имэйлээрээ бүртгэл үүсгээд хичээлдээ шууд орно. Таны мэдээллийг зөвхөн бүртгэлд ашиглана.
       </p>
     </form>
   );

@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import Logo from "@/components/Logo";
+import Link from "next/link";
+import AuthShell, { EmailField, FormError, PasswordField, submitCls } from "@/components/AuthShell";
 
 /** Only a same-site path is an acceptable post-login destination. */
 function safeNext() {
@@ -31,46 +32,34 @@ export default function Login() {
   }
 
   return (
-    <main className="soft-bg grid min-h-screen place-items-center px-4 py-16">
-      <div className="glass w-full max-w-md rounded-3xl border border-white p-8 shadow-xl shadow-violet-500/10">
-        <a href="/" className="flex items-center gap-2 font-bold tracking-tight">
-          <Logo className="size-10" />
-          Storxon
-        </a>
-        <form onSubmit={submit} className="mt-8 space-y-4">
-          <div>
-            <h1 className="text-2xl font-black tracking-tight">Сурагч нэвтрэх</h1>
-            <p className="mt-2 text-sm text-muted">Төлбөр төлсөн имэйл, нууц үгээрээ нэвтэрнэ үү.</p>
+    <AuthShell step={3}>
+      <form onSubmit={submit} className="space-y-5">
+        <div>
+          <p className="text-sm font-semibold text-violet-700">Тавтай морил 👋</p>
+          <h1 className="mt-1 text-3xl font-black tracking-tight">Хичээлдээ нэвтрэх</h1>
+          <p className="mt-2 text-sm text-muted">Төлбөр төлсөн имэйл, өөрийн тохируулсан нууц үгээрээ нэвтэрнэ үү.</p>
+        </div>
+        <EmailField />
+        <div>
+          <PasswordField autoComplete="current-password" />
+          <div className="mt-2 text-right">
+            <Link href="/forgot" className="text-sm font-semibold text-violet-700 hover:underline">Нууц үгээ мартсан уу?</Link>
           </div>
-          <input
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            placeholder="you@gmail.com"
-            className="w-full rounded-xl border border-line bg-ink px-4 py-3 text-paper outline-none transition focus:border-volt"
-          />
-          <input
-            name="password"
-            type="password"
-            required
-            autoComplete="current-password"
-            placeholder="Нууц үг"
-            className="w-full rounded-xl border border-line bg-ink px-4 py-3 text-paper outline-none transition focus:border-volt"
-          />
-          <div className="-mt-1 text-right">
-            <a href="/forgot" className="text-xs font-semibold text-muted hover:text-violet-700">Нууц үгээ мартсан уу?</a>
-          </div>
-          {err && <p className="text-sm text-ember" role="alert">{err}</p>}
-          <button disabled={busy} className="w-full rounded-xl bg-brand px-5 py-3.5 font-semibold transition hover:opacity-90 disabled:opacity-60">
-            {busy ? "Нэвтэрч байна…" : "Нэвтрэх"}
-          </button>
-          <p className="text-center text-sm text-muted">
-            Төлбөр төлсөн ч бүртгэл үүсгээгүй юу?{" "}
-            <a href="/signup" className="font-semibold text-violet-700">Бүртгэл үүсгэх</a>
+        </div>
+        {err && <FormError>{err}</FormError>}
+        <button disabled={busy} className={submitCls}>
+          {busy ? "Нэвтэрч байна…" : "Нэвтрэх"}
+        </button>
+        <div className="rounded-2xl bg-ink-2 p-4 text-sm">
+          <p className="font-semibold">Төлбөр төлсөн ч бүртгэл үүсгээгүй юу?</p>
+          <p className="mt-1 text-muted">
+            Тэр имэйлээрээ{" "}
+            <Link href="/signup" className="font-semibold text-violet-700 hover:underline">бүртгэл үүсгээрэй</Link>.
+            Хараахан төлөөгүй бол{" "}
+            <Link href="/#register" className="font-semibold text-violet-700 hover:underline">багцаа сонго</Link>.
           </p>
-        </form>
-      </div>
-    </main>
+        </div>
+      </form>
+    </AuthShell>
   );
 }

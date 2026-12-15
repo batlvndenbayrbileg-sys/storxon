@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import Logo from "@/components/Logo";
+import Link from "next/link";
+import AuthShell, { EmailField, FormError, submitCls } from "@/components/AuthShell";
 
 export default function Forgot() {
   const [busy, setBusy] = useState(false);
@@ -25,35 +26,29 @@ export default function Forgot() {
   }
 
   return (
-    <main className="soft-bg grid min-h-screen place-items-center px-4 py-16">
-      <div className="glass w-full max-w-md rounded-3xl border border-white p-8 shadow-xl shadow-violet-500/10">
-        <a href="/" className="flex items-center gap-2 font-bold tracking-tight">
-          <Logo className="size-10" />
-          Storxon
-        </a>
-        {sent ? (
-          <div className="mt-8 text-center">
-            <p className="text-2xl font-black">Имэйлээ шалгана уу</p>
-            <p className="mt-3 text-muted">Нууц үг сэргээх холбоос илгээлээ. Холбоос дээр дарж шинэ нууц үгээ тохируулна уу.</p>
-            <p className="mt-2 text-sm text-muted">Ирэхгүй бол Spam хавтсаа шалгаарай.</p>
-            <a href="/login" className="mt-5 inline-block text-sm font-semibold text-violet-700">Нэвтрэх рүү буцах</a>
+    <AuthShell step={3}>
+      {sent ? (
+        <div className="text-center">
+          <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-violet-100 text-2xl" aria-hidden>📬</span>
+          <p className="mt-4 text-2xl font-black">Имэйлээ шалгана уу</p>
+          <p className="mt-3 text-muted">Нууц үг сэргээх холбоос илгээлээ. Холбоос дээр дарж шинэ нууц үгээ тохируулна уу.</p>
+          <p className="mt-2 text-sm text-muted">Ирэхгүй бол Spam хавтсаа шалгаарай.</p>
+          <Link href="/login" className="mt-6 inline-block text-sm font-semibold text-violet-700 hover:underline">← Нэвтрэх рүү буцах</Link>
+        </div>
+      ) : (
+        <form onSubmit={submit} className="space-y-5">
+          <div>
+            <h1 className="text-3xl font-black tracking-tight">Нууц үг сэргээх</h1>
+            <p className="mt-2 text-sm text-muted">Бүртгэлтэй имэйлээ оруулбал шинэ нууц үг тохируулах холбоос илгээнэ.</p>
           </div>
-        ) : (
-          <form onSubmit={submit} className="mt-8 space-y-4">
-            <div>
-              <h1 className="text-2xl font-black tracking-tight">Нууц үг сэргээх</h1>
-              <p className="mt-2 text-sm text-muted">Имэйлээ оруулбал нууц үг сэргээх холбоос илгээнэ.</p>
-            </div>
-            <input name="email" type="email" required autoComplete="email" placeholder="you@gmail.com"
-              className="w-full rounded-xl border border-line bg-ink px-4 py-3 text-paper outline-none transition focus:border-volt" />
-            {err && <p className="text-sm text-ember" role="alert">{err}</p>}
-            <button disabled={busy} className="w-full rounded-xl bg-brand px-5 py-3.5 font-semibold transition hover:opacity-90 disabled:opacity-60">
-              {busy ? "Илгээж байна…" : "Холбоос илгээх"}
-            </button>
-            <p className="text-center text-sm text-muted"><a href="/login" className="font-semibold text-violet-700">Нэвтрэх рүү буцах</a></p>
-          </form>
-        )}
-      </div>
-    </main>
+          <EmailField />
+          {err && <FormError>{err}</FormError>}
+          <button disabled={busy} className={submitCls}>
+            {busy ? "Илгээж байна…" : "Холбоос илгээх"}
+          </button>
+          <p className="text-center text-sm"><Link href="/login" className="font-semibold text-violet-700 hover:underline">← Нэвтрэх рүү буцах</Link></p>
+        </form>
+      )}
+    </AuthShell>
   );
 }

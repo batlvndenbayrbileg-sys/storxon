@@ -154,7 +154,8 @@ function Hero() {
             {isPresale() ? (
               <>
                 <span className="mr-2 inline-flex items-center rounded-full bg-amber-300 px-2.5 py-0.5 text-xs font-bold text-amber-950">−50%</span>
-                Эхний <span className="font-semibold text-white">{PRESALE.seats} хүнд</span> · урьдчилсан бүртгэл {PRESALE.closes} хүртэл
+                Эхний <span className="font-semibold text-white">{PRESALE.seats} хүнд</span>
+                {PRESALE.deadlinePassed ? " · бүртгэл нээлттэй" : ` · урьдчилсан бүртгэл ${PRESALE.closes} хүртэл`}
               </>
             ) : (
               <>
@@ -452,22 +453,24 @@ function Register() {
       <div className="soft-bg relative mx-auto grid max-w-6xl items-center gap-10 overflow-hidden rounded-[2rem] border border-white p-6 shadow-sm sm:p-10 md:grid-cols-2">
         <div data-parallax data-speed="0.08" aria-hidden className="pointer-events-none absolute -left-10 -top-10 size-72 rounded-full bg-violet-300/25 blur-3xl" />
         <div className="reveal relative">
-          <p className="mb-4 inline-block rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-violet-700">Урьдчилсан бүртгэл</p>
+          <p className="mb-4 inline-block rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-violet-700">
+            {PRESALE.deadlinePassed ? "Бүртгэл нээлттэй" : "Урьдчилсан бүртгэл"}
+          </p>
           <h2 className="text-3xl font-black tracking-tight sm:text-4xl">
             Өөрийн онлайн дэлгүүрээ <span className="text-brand">өнөөдрөөс</span> бүтээж эхэл
           </h2>
           <p className="mt-5 text-muted">
-            Бүртгүүлэхэд QPay QR шууд гарна. Төлбөр хийгдмэгц{isPresale() ? " хямдралтай үнэ тань баталгаажиж," : ""} видео
-            хичээл рүү нэвтрэх холбоос имэйлээр очно.
+            Бүртгүүлэхэд QPay QR шууд гарна. Төлбөр хийгдмэгц{isPresale() ? " хямдралтай үнэ тань баталгаажиж," : ""} тэр
+            имэйлээрээ бүртгэл үүсгээд хичээлдээ шууд орно.
           </p>
           <dl className="mt-6 grid max-w-sm grid-cols-2 gap-3">
             <div className="rounded-2xl bg-white/80 p-4">
-              <dt className="text-xs text-muted">Бүртгэл хаагдах</dt>
-              <dd className="mt-1 font-semibold">{PRESALE.closes}</dd>
+              <dt className="text-xs text-muted">{PRESALE.deadlinePassed ? "Бүртгэл" : "Бүртгэл хаагдах"}</dt>
+              <dd className="mt-1 font-semibold">{PRESALE.deadlinePassed ? "Нээлттэй" : PRESALE.closes}</dd>
             </div>
             <div className="rounded-2xl bg-white/80 p-4">
-              <dt className="text-xs text-muted">Эхний модуль</dt>
-              <dd className="mt-1 font-semibold">{PRESALE.firstModules}</dd>
+              <dt className="text-xs text-muted">{PRESALE.deadlinePassed ? "Хичээл" : "Эхний модуль"}</dt>
+              <dd className="mt-1 font-semibold">{PRESALE.deadlinePassed ? "Төлбөрийн дараа шууд" : PRESALE.firstModules}</dd>
             </div>
           </dl>
           <Sprite name="laptop" alt="Зөөврийн компьютер дээр ажиллаж буй Storxon робот" className="animate-float mt-6 hidden w-64 md:block" />

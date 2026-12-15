@@ -2,6 +2,13 @@ export const PRESALE = {
   seats: 30,
   closes: "11 сарын 15",
   firstModules: "11 сарын 22",
+  /**
+   * Early registration ended on 11/15, so the page no longer names the old dates.
+   * Set back to false with new `closes` / `firstModules` dates if a new presale round opens.
+   * (A flag, not a clock check: Next 16 prerendering refuses `new Date()` in page code.)
+   * Prices are not decided here (see lib/pricing.ts).
+   */
+  deadlinePassed: true,
 };
 
 export const audiences = [
@@ -103,7 +110,9 @@ export const faqs = [
   },
   {
     q: "Хичээл хэзээ эхлэх вэ?",
-    a: `Урьдчилсан бүртгэл ${PRESALE.closes} хүртэл үргэлжилнэ. Эхний 2 модуль ${PRESALE.firstModules} нээгдэж, дараа нь долоо хоног бүр шинэ модуль гарна.`,
+    a: PRESALE.deadlinePassed
+      ? "Төлбөрөө төлмөгц тэр имэйлээрээ бүртгэл үүсгээд хичээлдээ шууд орно. Интерактив хичээлүүдийг одоо ч үнэгүй туршиж болно."
+      : `Урьдчилсан бүртгэл ${PRESALE.closes} хүртэл үргэлжилнэ. Эхний 2 модуль ${PRESALE.firstModules} нээгдэж, дараа нь долоо хоног бүр шинэ модуль гарна.`,
   },
   {
     q: "Дуусгасны дараа ажил олж чадах уу?",
