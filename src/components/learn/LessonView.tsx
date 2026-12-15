@@ -222,7 +222,7 @@ export default function LessonView({
       <div aria-hidden className="absolute inset-x-0 top-0 h-0.5">
         <div className="h-full bg-violet-600 transition-[width] duration-150 motion-reduce:transition-none" style={{ width: `${readPct}%` }} />
       </div>
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 py-2.5">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 py-2.5">
         <div className="flex min-w-0 items-center gap-1">
           {lessons.length > 0 && (
             <button
@@ -282,7 +282,7 @@ export default function LessonView({
         </div>
       </div>
       {lessons.length > 0 && (
-        <div className="mx-auto max-w-5xl pb-2.5 lg:hidden">
+        <div className="mx-auto max-w-6xl pb-2.5 lg:hidden">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
@@ -300,7 +300,7 @@ export default function LessonView({
         </div>
       )}
     </div>
-    <div className="mx-auto flex max-w-5xl flex-col gap-6 lg:flex-row">
+    <div className="mx-auto flex max-w-6xl flex-col gap-6 lg:flex-row">
       <LessonSidebar
         lessons={lessons}
         activeId={lesson.id}

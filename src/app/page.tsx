@@ -8,8 +8,10 @@ import {
   MessageCircle,
   PlayCircle,
   RefreshCw,
+  Rocket,
   School,
   ShoppingBag,
+  Sparkles,
 } from "lucide-react";
 import Logo from "@/components/Logo";
 import PreorderForm from "@/components/PreorderForm";
@@ -46,163 +48,173 @@ function Sprite({ name, className = "", alt = "" }: { name: keyof typeof SPRITES
 
 function Nav() {
   return (
-    <header className="glass sticky top-0 z-40 border-b border-line/70">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-        <a href="#" className="flex items-center gap-2 font-bold tracking-tight">
-          <Logo className="size-10" />
+    <header className="glass sticky top-0 z-40 border-b border-line/70 transition-shadow duration-300 in-[.sx-scrolled]:shadow-[0_8px_30px_-12px_rgba(76,58,220,0.25)]">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <a href="#" className="flex shrink-0 items-center gap-2 font-bold tracking-tight">
+          <Logo className="size-9 sm:size-10" />
           Storxon
         </a>
-        <nav aria-label="Үндсэн цэс" className="hidden gap-7 text-sm text-muted md:flex">
-          <a href="#about" className="hover:text-paper">Сургалтын тухай</a>
-          <a href="#modules" className="hover:text-paper">Хөтөлбөр</a>
-          <a href="#pricing" className="hover:text-paper">Үнэ</a>
-          <a href="#faq" className="hover:text-paper">FAQ</a>
-          <a href="/playground" className="font-semibold text-paper hover:opacity-80">Хичээл</a>
+        <nav aria-label="Үндсэн цэс" className="hidden gap-1 text-sm text-muted md:flex">
+          {[
+            ["#about", "Сургалтын тухай"],
+            ["#modules", "Хөтөлбөр"],
+            ["#pricing", "Үнэ"],
+            ["#faq", "FAQ"],
+          ].map(([href, label]) => (
+            <a key={href} href={href} className="rounded-full px-3 py-1.5 hover:bg-violet-50 hover:text-paper">
+              {label}
+            </a>
+          ))}
+          <a href="/playground" className="rounded-full px-3 py-1.5 font-semibold text-paper hover:bg-violet-50">
+            Хичээл
+          </a>
         </nav>
         <div className="flex items-center gap-2">
-          <a href="/login" className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold hover:border-violet-300">
+          <a href="/login" className="hidden rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold hover:border-violet-300 sm:inline-flex">
             Нэвтрэх
           </a>
-          <a href="#register" className="rounded-full bg-brand px-4 py-2 text-sm font-semibold shadow-md shadow-violet-500/25 transition hover:opacity-90 active:scale-95">
+          <a href="#register" className="btn-shine rounded-full bg-brand px-4 py-2 text-sm font-semibold shadow-md shadow-violet-500/25 transition hover:shadow-lg hover:shadow-violet-500/35 active:scale-95">
             Бүртгүүлэх
           </a>
           <MobileNav />
         </div>
       </div>
+      <div aria-hidden className="sx-progress pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-brand" />
     </header>
   );
 }
 
-function Banner() {
-  return (
-    <section className="relative overflow-hidden bg-[#2f5cf6]">
-      <div className="relative mx-auto max-w-[1536px]">
-        <Image
-          src="/hero-banner.webp"
-          alt="Storxon робот зөөврийн компьютер дээр онлайн дэлгүүр бүтээж байна"
-          width={1536}
-          height={891}
-          priority
-          sizes="100vw"
-          className="h-auto w-full"
-        />
-        <div className="absolute inset-x-0 top-0 flex justify-end px-[4%] pt-[6%]">
-          <div className="w-[46%] text-right text-white">
-            <h1 className="text-[clamp(1.35rem,6.4vw,6rem)] font-black uppercase italic leading-[0.92] tracking-tight drop-shadow-[0_4px_18px_rgba(20,40,160,0.35)]">
-              <span className="mr-[0.15em] inline-block text-[0.55em] align-[0.35em] not-italic">✦</span>
-              Create
-              <br />
-              your store
-            </h1>
-            <p className="mt-[0.9em] text-[clamp(0.6rem,1.75vw,1.6rem)] font-medium uppercase leading-snug tracking-wide">
-              AI × E-commerce
-              <br />
-              course
-            </p>
-            <p className="mt-[0.4em] text-[clamp(0.55rem,1.1vw,1rem)] text-white/85">Turn your ideas into reality.</p>
-          </div>
-        </div>
-        <p className="absolute right-[3.5%] top-[49%] hidden -rotate-6 text-[clamp(0.8rem,1.7vw,1.5rem)] font-semibold italic leading-tight text-white/90 sm:block">
-          Өөрийн
-          <br />
-          брэндээ
-          <br />
-          бүтээ!
-        </p>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[16%] bg-gradient-to-b from-transparent to-white" />
-      </div>
-    </section>
-  );
-}
+const HERO_CHECKS = ["100% практик", "0-ээс эхлэгчдэд", "AI туслахтай", "Өөрийн онлайн дэлгүүртэй болно"];
 
-function CheckStrip() {
-  const checks = ["100% практик", "0-ээс эхлэгчдэд", "AI туслахтай", "Өөрийн онлайн дэлгүүртэй болно"];
+/** Selection-box "design tool" frame with corner handles and a cursor — Storxon's signature mark. */
+function Selected({ children }: { children: React.ReactNode }) {
   return (
-    <div className="bg-white">
-      <ul className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-10 gap-y-3 px-4 py-5 text-sm sm:text-base">
-        {checks.map((c) => (
-          <li key={c} className="flex items-center gap-2">
-            <span className="grid size-5 place-items-center rounded-full bg-brand">
-              <Check className="size-3.5" strokeWidth={3} />
-            </span>
-            {c}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <span className="relative mx-[0.08em] inline-block whitespace-nowrap border-2 border-white/90 px-[0.18em] pb-[0.04em]">
+      <span className="hero-word">{children}</span>
+      {(["-left-[5px] -top-[5px]", "-right-[5px] -top-[5px]", "-left-[5px] -bottom-[5px]", "-right-[5px] -bottom-[5px]"] as const).map((pos) => (
+        <span key={pos} aria-hidden className={`absolute ${pos} size-2 rounded-[2px] border-2 border-white bg-[#2f5cf6]`} />
+      ))}
+      <MousePointer2 aria-hidden className="hero-cursor absolute -bottom-[0.55em] -right-[0.5em] size-[0.42em] fill-white text-[#1e2a7a]" />
+    </span>
   );
 }
 
 function Hero() {
+  const from = Math.min(...priceList().map((p) => p.amount));
   return (
-    <section className="relative overflow-hidden bg-white">
-      <div data-parallax data-speed="0.12" className="pointer-events-none absolute -right-40 top-10 size-[38rem] rounded-full bg-violet-200/40 blur-3xl" />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1fr_1.05fr] md:py-20">
-        <div className="reveal">
-          <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-line bg-white/70 px-4 py-2 shadow-sm backdrop-blur">
-            <Logo className="size-9" />
-            <span className="text-sm font-black tracking-tight">Storxon</span>
-          </div>
-          <h2 className="text-[clamp(3rem,8vw,5.5rem)] font-black leading-[0.95] tracking-tight">
-            Hello,
-            <span className="ml-2 inline-block align-top text-[0.45em] text-amber-400">✦</span>
-            <br />
-            <span className="relative my-2 mr-3 inline-block border-2 border-blue-500 px-3 py-1">
-              <span className="text-brand">Storxon</span>
-              {(["-left-1.5 -top-1.5", "-right-1.5 -top-1.5", "-left-1.5 -bottom-1.5", "-right-1.5 -bottom-1.5"] as const).map((pos) => (
-                <span key={pos} className={`absolute ${pos} size-2.5 rounded-[2px] border-2 border-blue-500 bg-white`} />
-              ))}
-              <MousePointer2 className="absolute -bottom-6 -right-5 size-7 fill-paper text-paper" />
-            </span>
-            is
-            <br />
-            coming
-          </h2>
-          <p className="mt-7 max-w-md text-xl leading-relaxed text-muted">
-            Өөрийн онлайн дэлгүүрийг AI-тай хамт 0-ээс бүтээж сурах бүрэн сургалт удахгүй.
+    <section aria-labelledby="hero-title" className="hero-bg relative isolate overflow-hidden text-white">
+      {/* soft moving glows */}
+      <div aria-hidden className="hero-glow pointer-events-none absolute -left-24 -top-24 -z-10 size-[26rem] rounded-full bg-cyan-300/30 blur-3xl" />
+      <div aria-hidden className="hero-glow pointer-events-none absolute -right-20 top-1/3 -z-10 size-[30rem] rounded-full bg-fuchsia-400/25 blur-3xl [animation-delay:-6s]" />
+      <div aria-hidden className="hero-grid pointer-events-none absolute inset-0 -z-10" />
+
+      <div className="relative mx-auto max-w-7xl lg:grid lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-12 lg:px-8 lg:pb-24 lg:pt-16 xl:gap-16">
+        {/* Text first (mobile-first): headline + CTA are above the fold on a phone */}
+        <div className="relative z-10 px-5 pb-2 pt-9 sm:px-8 sm:pt-12 lg:px-0 lg:pb-0 lg:pt-0">
+          <p className="hero-in inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] backdrop-blur-md sm:text-xs sm:tracking-[0.14em]" style={{ "--d": "0ms" } as React.CSSProperties}>
+            <Sparkles className="size-3.5 text-amber-200" aria-hidden />
+            Create your store · AI × E-commerce
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#register" className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 font-semibold shadow-lg shadow-violet-500/30 transition hover:opacity-90 active:scale-[0.98]">
-              Сургалтад бүртгүүлэх <ArrowRight className="size-4" />
+          <h1
+            id="hero-title"
+            className="hero-in mt-5 text-[clamp(2.15rem,8.6vw,3.6rem)] font-black leading-[1.08] tracking-tight drop-shadow-[0_6px_24px_rgba(20,30,140,0.35)] lg:text-[clamp(2.6rem,4.2vw,4.25rem)]"
+            style={{ "--d": "80ms" } as React.CSSProperties}
+          >
+            Өөрийн онлайн <Selected>дэлгүүрээ</Selected> AI-тай хамт 0-ээс бүтээ
+          </h1>
+          <p className="hero-in mt-6 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg" style={{ "--d": "160ms" } as React.CSSProperties}>
+            Програмчлалын мэдлэггүй ч QPay-ээр төлбөр авдаг, өөрийн домэйнтой онлайн дэлгүүртэй болно. 10 модуль, бүрэн эх код.
+          </p>
+          <div className="hero-in mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={{ "--d": "240ms" } as React.CSSProperties}>
+            <a
+              href="#register"
+              className="btn-shine group inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 font-bold text-[#2f3fd6] shadow-xl shadow-indigo-900/25 transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-indigo-900/30 active:translate-y-0 active:scale-[0.98]"
+            >
+              Сургалтад бүртгүүлэх
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
             </a>
-            <a href="#modules" className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-6 py-3.5 font-semibold hover:border-violet-300">
-              Хөтөлбөр үзэх <PlayCircle className="size-5 text-blue-600" />
-            </a>
-            <a href="/playground" className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-6 py-3.5 font-semibold hover:border-violet-300">
-              Үнэгүй туршиж үзэх <ArrowRight className="size-4" />
+            <a
+              href="/playground"
+              className="group inline-flex items-center justify-center gap-2 rounded-full border border-white/35 bg-white/10 px-6 py-3.5 font-semibold backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white/20 active:translate-y-0"
+            >
+              <PlayCircle className="size-5" aria-hidden /> Үнэгүй туршиж үзэх
             </a>
           </div>
-          {isPresale() && (
-            <p className="mt-8 text-sm text-muted">
-              Эхний <span className="font-semibold text-paper">{PRESALE.seats} хүнд −50%</span> · урьдчилсан бүртгэл{" "}
-              {PRESALE.closes} хүртэл
-            </p>
-          )}
+          <ul className="hero-in mt-7 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-white/90 sm:flex sm:flex-wrap sm:gap-x-6" style={{ "--d": "320ms" } as React.CSSProperties}>
+            {HERO_CHECKS.map((c) => (
+              <li key={c} className="flex items-start gap-2">
+                <span className="mt-0.5 grid size-4.5 shrink-0 place-items-center rounded-full bg-white/20 ring-1 ring-white/40">
+                  <Check className="size-3" strokeWidth={3.5} aria-hidden />
+                </span>
+                {c}
+              </li>
+            ))}
+          </ul>
+          <p className="hero-in mt-6 text-sm text-white/80" style={{ "--d": "400ms" } as React.CSSProperties}>
+            {isPresale() ? (
+              <>
+                <span className="mr-2 inline-flex items-center rounded-full bg-amber-300 px-2.5 py-0.5 text-xs font-bold text-amber-950">−50%</span>
+                Эхний <span className="font-semibold text-white">{PRESALE.seats} хүнд</span> · урьдчилсан бүртгэл {PRESALE.closes} хүртэл
+              </>
+            ) : (
+              <>
+                <span className="font-semibold text-white">{fmt(from)}</span>-өөс · нэг удаагийн төлбөр, насан туршийн хандалт
+              </>
+            )}
+          </p>
         </div>
-        <div className="reveal relative" data-d="140ms">
-          <Image
-            src="/mascot-hello.webp"
-            alt="Гараа даллаж буй Storxon робот"
-            width={870}
-            height={825}
-            priority
-            className="edge-fade animate-float mx-auto h-auto w-full max-w-xl select-none"
-          />
+
+        {/* Art: full-bleed and cropped to the illustration on phones; a floating framed card on desktop */}
+        <div className="hero-art relative mt-6 lg:mt-0">
+          <div className="relative aspect-[3/2] w-full overflow-hidden lg:aspect-[5/4] lg:rounded-[2rem] lg:shadow-[0_40px_80px_-30px_rgba(10,20,90,0.7)] lg:ring-1 lg:ring-white/25">
+            <Image
+              src="/hero-banner.webp"
+              alt="Storxon робот зөөврийн компьютер дээр онлайн дэлгүүр бүтээж байна"
+              width={1536}
+              height={891}
+              priority
+              sizes="(min-width: 1024px) 50vw, 150vw"
+              className="h-full w-full object-cover object-[12%_50%]"
+            />
+          </div>
+          <div aria-hidden className="hero-chip absolute -left-4 bottom-10 hidden items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-paper shadow-xl shadow-indigo-900/25 lg:flex">
+            <span className="grid size-8 place-items-center rounded-xl bg-brand"><ShoppingBag className="size-4" /></span>
+            QPay төлбөртэй дэлгүүр
+          </div>
+          <div aria-hidden className="hero-chip absolute -right-3 top-8 hidden items-center gap-2 rounded-2xl bg-white/95 px-4 py-3 text-sm font-semibold text-paper shadow-xl shadow-indigo-900/25 [animation-delay:-2.5s] lg:flex">
+            <span className="grid size-8 place-items-center rounded-xl bg-amber-300 text-amber-950"><Sparkles className="size-4" /></span>
+            AI туслахтай
+          </div>
         </div>
       </div>
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-white sm:h-24" />
     </section>
   );
 }
 
 function Stack() {
   const tools = ["Next.js", "Tailwind", "Supabase", "QPay", "Vercel", "Cursor / Claude"];
+  const row = (dup: boolean) =>
+    tools.map((t) => (
+      <li
+        key={(dup ? "d-" : "") + t}
+        aria-hidden={dup || undefined}
+        className={`${dup ? "marquee-dup " : ""}flex shrink-0 items-center gap-2 rounded-full border border-line bg-white px-4 py-2 font-mono text-sm text-paper shadow-sm`}
+      >
+        <span aria-hidden className="size-1.5 rounded-full bg-brand" />
+        {t}
+      </li>
+    ));
   return (
-    <div className="border-y border-line/70 bg-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-10 gap-y-3 px-4 py-6 text-sm text-muted sm:px-6">
-        <span className="text-xs uppercase tracking-widest text-muted">Ашиглах технологи</span>
-        {tools.map((t) => (
-          <span key={t} className="font-mono">{t}</span>
-        ))}
+    <div className="bg-white">
+      <div className="mx-auto max-w-6xl px-4 pb-10 pt-4 sm:px-6">
+        <p className="mb-4 text-center text-xs font-semibold uppercase tracking-[0.2em] text-muted">Ашиглах технологи</p>
+        <div className="marquee">
+          <ul className="marquee-track" aria-label="Ашиглах технологи">
+            {row(false)}
+            {row(true)}
+          </ul>
+        </div>
       </div>
     </div>
   );
@@ -226,12 +238,12 @@ function Audience() {
         title="Компьютер, интернэт, долоо хоногт 5-6 цаг"
         sub="Өмнөх мэдлэг шаардахгүй. Дараах хүмүүст хамгийн их үр дүн өгнө."
       />
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="snap-rail sm:grid-cols-2 lg:grid-cols-4">
         {audiences.map((a, i) => {
           const Icon = audienceIcons[i];
           return (
-            <div key={a.title} data-d={`${i * 70}ms`} className="reveal rounded-3xl border border-line bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-500/10">
-              <span className="mb-5 grid size-12 place-items-center rounded-2xl bg-brand shadow-md shadow-violet-500/25">
+            <div key={a.title} data-d={`${i * 70}ms`} className="reveal spot group rounded-3xl border border-line bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-violet-200 hover:shadow-lg hover:shadow-violet-500/10">
+              <span className="mb-5 grid size-12 place-items-center rounded-2xl bg-brand shadow-md shadow-violet-500/25 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
                 <Icon className="size-6" />
               </span>
               <h3 className="text-lg font-bold">{a.title}</h3>
@@ -256,29 +268,47 @@ function Modules() {
           title="Бүрэн, практик, алхам алхмаар"
           sub="Модуль бүр дэлгүүрийн нэг хэсгийг бүтээж дуусна. Эцэст нь таны домэйн дээр ажилладаг пүүзний дэлгүүр, бүрэн эх код үлдэнэ."
         />
-        <ol className="grid gap-4 md:grid-cols-2">
+        <ol className="journey relative grid gap-3 md:grid-cols-2 md:gap-4">
           {modules.map((m, i) => (
             <li
               key={m.n}
-              data-d={`${i * 55}ms`}
-              className={`reveal flex items-center gap-4 rounded-2xl border bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-500/10 ${
-                m.highlight ? "border-violet-300 ring-1 ring-violet-200" : "border-line"
+              data-d={`${(i % 2) * 60 + Math.floor(i / 2) * 40}ms`}
+              className={`reveal spot group relative flex items-center gap-4 rounded-2xl border bg-white p-4 pl-3 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-500/10 sm:p-5 ${
+                m.highlight ? "border-violet-300 ring-1 ring-violet-200" : "border-line hover:border-violet-200"
               }`}
             >
               <span
-                className={`grid size-10 shrink-0 place-items-center rounded-full font-mono text-sm font-bold ${
-                  m.highlight ? "bg-brand shadow-md shadow-violet-500/30" : "bg-violet-50 text-violet-700"
+                className={`relative z-10 grid size-11 shrink-0 place-items-center rounded-2xl font-mono text-sm font-bold transition-transform duration-300 group-hover:scale-110 ${
+                  m.highlight ? "bg-brand shadow-md shadow-violet-500/30" : "bg-violet-50 text-violet-700 ring-4 ring-ink-2 md:ring-0"
                 }`}
               >
                 {String(m.n).padStart(2, "0")}
               </span>
-              <div className="min-w-0">
-                <h3 className="font-semibold">{m.title}</h3>
-                <p className="mt-0.5 text-sm text-muted">{m.out}</p>
+              <div className="min-w-0 flex-1">
+                <h3 className="font-semibold leading-snug">{m.title}</h3>
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
+                  <ArrowRight aria-hidden className="size-3.5 shrink-0 text-violet-400" />
+                  {m.out}
+                </p>
               </div>
+              {m.highlight && (
+                <Sparkles aria-hidden className="size-4 shrink-0 text-violet-500" />
+              )}
             </li>
           ))}
         </ol>
+        <div className="reveal mx-auto mt-6 flex max-w-3xl items-center gap-4 rounded-3xl bg-brand p-5 shadow-xl shadow-violet-500/25 sm:p-6">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/30">
+            <Rocket className="size-6" aria-hidden />
+          </span>
+          <p className="text-sm leading-relaxed text-white/90 sm:text-base">
+            <span className="block font-bold text-white">Эцсийн үр дүн</span>
+            Таны домэйн дээр ажилладаг онлайн дэлгүүр, бүрэн эх код.
+          </p>
+          <a href="#register" className="ml-auto hidden shrink-0 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#3b3fd6] transition hover:-translate-y-0.5 sm:inline-flex">
+            Эхлэх
+          </a>
+        </div>
       </div>
     </section>
   );
@@ -295,9 +325,9 @@ function Testimonials() {
     <section id="reviews" className="bg-ink-2">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <SectionHead eyebrow="Сэтгэгдэл" title="Суралцагчид юу хэлж байна" sub="Бодит үр дүнд төвлөрсөн сургалтаас хүлээх сэтгэгдлүүд." />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="snap-rail sm:grid-cols-2 lg:grid-cols-4">
           {quotes.map((t, i) => (
-            <figure key={t.q} data-d={`${i * 70}ms`} className="reveal flex flex-col rounded-3xl border border-line bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-500/10">
+            <figure key={t.q} data-d={`${i * 70}ms`} className="reveal spot flex flex-col rounded-3xl border border-line bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-violet-500/10">
               <span aria-hidden className="text-4xl font-black leading-none text-violet-300">“</span>
               <blockquote className="mt-2 flex-1 text-sm text-muted">{t.q}</blockquote>
               <figcaption className="mt-5 flex items-center gap-3">
@@ -337,12 +367,12 @@ function Pricing() {
             <div
               key={p.id}
               data-d={`${i * 90}ms`}
-              className={`reveal relative flex flex-col rounded-3xl border bg-white p-8 shadow-sm transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-violet-500/10 ${
-                p.featured ? "border-violet-400 shadow-xl shadow-violet-500/15" : "border-line"
+              className={`reveal spot relative flex flex-col rounded-3xl border bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-violet-500/10 sm:p-8 ${
+                p.featured ? "glow-border border-transparent shadow-xl shadow-violet-500/20 md:scale-[1.02]" : "border-line"
               }`}
             >
               {p.featured && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-brand px-4 py-1 text-xs font-bold shadow-md">
+                <span className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand px-4 py-1 text-xs font-bold shadow-md shadow-violet-500/30">
                   Хамгийн их сонгосон
                 </span>
               )}
@@ -364,7 +394,7 @@ function Pricing() {
               <a
                 href="#register"
                 className={`mt-8 rounded-full px-5 py-3.5 text-center font-semibold transition active:scale-[0.98] ${
-                  p.featured ? "bg-brand shadow-lg shadow-violet-500/30 hover:opacity-90" : "border border-line hover:border-violet-300"
+                  p.featured ? "btn-shine bg-brand shadow-lg shadow-violet-500/30 hover:shadow-xl hover:shadow-violet-500/40" : "border border-line hover:border-violet-300 hover:bg-violet-50/60"
                 }`}
               >
                 Сургалтад бүртгүүлэх
@@ -528,8 +558,6 @@ export default function Home() {
       </a>
       <Nav />
       <main id="main-content" tabIndex={-1} className="outline-none">
-        <Banner />
-        <CheckStrip />
         <Hero />
         <Stack />
         <WhyStorxon />

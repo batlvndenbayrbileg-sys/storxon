@@ -111,7 +111,7 @@ export default function LessonSidebar({
       aria-label="Хичээлийн жагсаалт"
       className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] shrink-0 overflow-y-auto bg-zinc-50 p-3 shadow-xl transition-transform duration-200 motion-reduce:transition-none dark:bg-zinc-950 ${
         open ? "translate-x-0" : "-translate-x-full"
-      } lg:sticky lg:top-20 lg:z-auto lg:w-64 lg:max-w-none lg:translate-x-0 lg:self-start lg:overflow-visible lg:bg-transparent lg:p-0 lg:shadow-none dark:lg:bg-transparent`}
+      } lg:sticky lg:top-20 lg:z-auto lg:w-72 lg:max-w-none lg:translate-x-0 lg:self-start lg:overflow-visible lg:bg-transparent lg:p-0 lg:shadow-none dark:lg:bg-transparent`}
     >
       <div className="rounded-2xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
         <button
@@ -210,7 +210,7 @@ export default function LessonSidebar({
                   const finished = ids.length > 0 && ids.every((id) => doneIds.has(id));
                   const active = l.id === activeId;
                   const faved = favs.has(l.id);
-                  const cls = `flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm ${
+                  const cls = `flex items-start gap-2 rounded-lg px-2 py-2 text-sm transition-colors motion-reduce:transition-none ${
                     active
                       ? "border-l-4 border-violet-600 bg-violet-100 pl-1 font-semibold text-violet-900 dark:border-violet-400 dark:bg-violet-900/40 dark:text-violet-100"
                       : "text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800"
@@ -219,7 +219,7 @@ export default function LessonSidebar({
                     <>
                       <span
                         aria-hidden
-                        className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold leading-none ${
+                        className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold leading-none ${
                           finished
                             ? "bg-emerald-500 text-white"
                             : "border-2 border-zinc-300 dark:border-zinc-600"
@@ -227,13 +227,17 @@ export default function LessonSidebar({
                       >
                         {finished ? "✓" : null}
                       </span>
-                      <span className="min-w-0 flex-1">{l.title}</span>
-                      <span
-                        className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none ${DIFFICULTY_CLS[difficultyOf(l)]}`}
-                        title="Хичээлийн хүндийн зэрэг"
-                      >
-                        <span className="sr-only">Хүндийн зэрэг: </span>
-                        {DIFFICULTY_LABEL[difficultyOf(l)]}
+                      <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                        <span className="line-clamp-2 leading-snug" title={l.title}>
+                          {l.title}
+                        </span>
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none ${DIFFICULTY_CLS[difficultyOf(l)]}`}
+                          title="Хичээлийн хүндийн зэрэг"
+                        >
+                          <span className="sr-only">Хүндийн зэрэг: </span>
+                          {DIFFICULTY_LABEL[difficultyOf(l)]}
+                        </span>
                       </span>
                       {finished && <span className="sr-only">Дууссан</span>}
                     </>

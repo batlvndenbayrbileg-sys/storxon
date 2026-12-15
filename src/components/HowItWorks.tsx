@@ -37,14 +37,14 @@ export default function HowItWorks() {
           <p className="mt-4 text-muted">Доорх жижиг editor-т оролдоод үз. Хичээл бүр яг ингэж явна.</p>
         </div>
 
-        <ol className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mb-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {STEPS.map((s, i) => (
             <li
               key={s.title}
               data-d={`${i * 70}ms`}
-              className="reveal flex items-start gap-3 rounded-3xl border border-line bg-white p-5 shadow-sm"
+              className="reveal spot group flex flex-col items-start gap-3 rounded-3xl border border-line bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-violet-500/10 sm:flex-row sm:p-5"
             >
-              <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-brand shadow-md shadow-violet-500/25">
+              <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-brand shadow-md shadow-violet-500/25 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
                 <s.icon className="size-5" aria-hidden="true" />
               </span>
               <div>
