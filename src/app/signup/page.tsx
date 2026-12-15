@@ -3,7 +3,8 @@
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import Logo from "@/components/Logo";
+import Link from "next/link";
+import AuthShell, { EmailField, FormError, PasswordField, submitCls } from "@/components/AuthShell";
 
 /** Only a same-site path is an acceptable post-signup destination. */
 function safeNext(raw: string | null) {
@@ -51,44 +52,30 @@ function SignupForm() {
 
   if (check) {
     return (
-      <div className="mt-8 text-center">
-        <p className="text-2xl font-black">Имэйлээ баталгаажуулна уу</p>
-        <p className="mt-3 text-muted">Баталгаажуулах холбоос илгээлээ. Холбоос дээр дарсны дараа нэвтэрч видео хичээлүүд нээгдэнэ.</p>
+      <div className="text-center">
+        <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-violet-100 text-2xl" aria-hidden>📬</span>
+        <p className="mt-4 text-2xl font-black">Имэйлээ баталгаажуулна уу</p>
+        <p className="mt-3 text-muted">Баталгаажуулах холбоос илгээлээ. Холбоос дээр дарсны дараа нэвтэрч хичээлүүд нээгдэнэ.</p>
         <p className="mt-2 text-sm text-muted">Ирэхгүй бол Spam хавтсаа шалгаарай.</p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} className="mt-8 space-y-4">
+    <form onSubmit={submit} className="space-y-5">
       <div>
-        <h1 className="text-2xl font-black tracking-tight">Бүртгэл үүсгэх</h1>
-        <p className="mt-2 text-sm text-muted">Төлбөр төлсөн имэйлээрээ бүртгэл үүсгэнэ үү. Үүний дараа видео хичээлүүд нээгдэнэ.</p>
+        <p className="text-sm font-semibold text-violet-700">2-р алхам · Бүртгэл</p>
+        <h1 className="mt-1 text-3xl font-black tracking-tight">Бүртгэл үүсгэх</h1>
+        <p className="mt-2 text-sm text-muted">Төлбөр төлсөн имэйлээ оруулаад өөртөө нууц үг сонго. Дараа нь хичээлүүд шууд нээгдэнэ.</p>
       </div>
-      <input
-        name="email"
-        type="email"
-        required
-        defaultValue={prefillEmail}
-        autoComplete="email"
-        placeholder="you@gmail.com"
-        className="w-full rounded-xl border border-line bg-ink px-4 py-3 text-paper outline-none transition focus:border-volt"
-      />
-      <input
-        name="password"
-        type="password"
-        required
-        minLength={6}
-        autoComplete="new-password"
-        placeholder="Нууц үг (дор хаяж 6 тэмдэгт)"
-        className="w-full rounded-xl border border-line bg-ink px-4 py-3 text-paper outline-none transition focus:border-volt"
-      />
-      {err && <p className="text-sm text-ember" role="alert">{err}</p>}
-      <button disabled={busy} className="w-full rounded-xl bg-brand px-5 py-3.5 font-semibold transition hover:opacity-90 disabled:opacity-60">
-        {busy ? "Үүсгэж байна…" : "Бүртгэл үүсгэх"}
+      <EmailField defaultValue={prefillEmail} label="Төлбөр төлсөн имэйл" />
+      <PasswordField autoComplete="new-password" minLength={6} hint="Дор хаяж 6 тэмдэгт." />
+      {err && <FormError>{err}</FormError>}
+      <button disabled={busy} className={submitCls}>
+        {busy ? "Үүсгэж байна…" : "Бүртгэл үүсгээд эхлэх"}
       </button>
       <p className="text-center text-sm text-muted">
-        Бүртгэлтэй юу? <a href="/login" className="font-semibold text-violet-700">Нэвтрэх</a>
+        Бүртгэлтэй юу? <Link href="/login" className="font-semibold text-violet-700 hover:underline">Нэвтрэх</Link>
       </p>
     </form>
   );
@@ -96,16 +83,10 @@ function SignupForm() {
 
 export default function Signup() {
   return (
-    <main className="soft-bg grid min-h-screen place-items-center px-4 py-16">
-      <div className="glass w-full max-w-md rounded-3xl border border-white p-8 shadow-xl shadow-violet-500/10">
-        <a href="/" className="flex items-center gap-2 font-bold tracking-tight">
-          <Logo className="size-10" />
-          Storxon
-        </a>
-        <Suspense>
-          <SignupForm />
-        </Suspense>
-      </div>
-    </main>
+    <AuthShell step={2}>
+      <Suspense>
+        <SignupForm />
+      </Suspense>
+    </AuthShell>
   );
 }

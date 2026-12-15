@@ -1,7 +1,7 @@
 {
   "id": "html-garchig",
   "module": 1,
-  "title": "HTML гарчгууд (JSON-оос ачаалсан жишээ)",
+  "title": "HTML — гарчгууд (h1–h6)",
   "objectives": [
     "h1–h6 гарчгийн түвшинг ялгах",
     "JSON-оор тодорхойлсон хичээл LessonView-д ажиллахыг харах"
