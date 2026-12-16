@@ -67,7 +67,8 @@ export async function loadProgress(): Promise<Record<string, boolean>> {
   const id = await userId();
   if (!id) return local;
   try {
-    const { data, error } = await sb().from("lesson_progress").select("task_id").eq("completed", true);
+    // "film:*" rows belong to the video course (/api/progress), not to these lessons.
+    const { data, error } = await sb().from("lesson_progress").select("task_id").eq("completed", true).not("task_id", "like", "film:%");
     if (error || !data) return local;
     const merged = { ...local };
     for (const row of data as { task_id: string }[]) merged[row.task_id] = true;

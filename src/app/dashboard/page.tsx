@@ -16,31 +16,36 @@ const QUOTES = [
   "Хийж эхэлсэн хүн л дуусгадаг.",
 ];
 
-function readDone(): number {
+/** Finished lesson ids from this device (localStorage["sx-done"]). */
+function readLocalDone(): string[] {
   try {
     const raw = localStorage.getItem("sx-done");
-    if (!raw) return 0;
+    if (!raw) return [];
     const obj = JSON.parse(raw);
-    return obj && typeof obj === "object" ? Object.keys(obj).length : 0;
+    return obj && typeof obj === "object" ? Object.keys(obj).filter((k) => obj[k]) : [];
   } catch {
-    return 0;
+    return [];
   }
 }
 
-function readDoneByMod(): Record<number, number> {
+function doneByModule(ids: string[]): Record<number, number> {
   const out: Record<number, number> = {};
-  try {
-    const raw = localStorage.getItem("sx-done");
-    if (!raw) return out;
-    const obj = JSON.parse(raw);
-    if (obj && typeof obj === "object") {
-      for (const id of Object.keys(obj)) {
-        const mod = parseInt(String(id).split(".")[0], 10);
-        if (!Number.isNaN(mod)) out[mod] = (out[mod] || 0) + 1;
-      }
-    }
-  } catch {}
+  for (const id of ids) {
+    const mod = parseInt(String(id).split(".")[0], 10);
+    if (!Number.isNaN(mod)) out[mod] = (out[mod] || 0) + 1;
+  }
   return out;
+}
+
+type LastLesson = { id: string; t: string; mod: number };
+/** The lesson the player last showed on this device (written by private/course.html). */
+function readLastLesson(): LastLesson | null {
+  try {
+    const v = JSON.parse(localStorage.getItem("sx-last-info") || "null");
+    return v && typeof v.id === "string" && /^\d{1,2}\.\d{1,2}$/.test(v.id) && typeof v.t === "string" ? v : null;
+  } catch {
+    return null;
+  }
 }
 
 function firstName(email: string) {
@@ -136,14 +141,22 @@ function NavLink({ label, href, icon, active }: { label: string; href: string; i
 export default function Dashboard() {
   const [me, setMe] = useState<Me | null>(null);
   const [err, setErr] = useState<"none" | "noaccess" | "fail">("none");
-  const [done, setDone] = useState(0);
-  const [doneByMod, setDoneByMod] = useState<Record<number, number>>({});
+  const [doneIds, setDoneIds] = useState<string[]>([]);
+  const [last, setLast] = useState<LastLesson | null>(null);
   const [quote, setQuote] = useState(QUOTES[0]);
   const [streak, setStreak] = useState<{ week: boolean[]; days: number; weekCount: number } | null>(null);
 
   useEffect(() => {
-    setDone(readDone());
-    setDoneByMod(readDoneByMod());
+    const local = readLocalDone();
+    setDoneIds(local);
+    setLast(readLastLesson());
+    // Progress saved to the account follows the learner across devices.
+    fetch("/api/progress", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { done?: string[] } | null) => {
+        if (d && Array.isArray(d.done)) setDoneIds([...new Set([...local, ...d.done])]);
+      })
+      .catch(() => {});
     setStreak(computeStreak());
     setQuote(QUOTES[Math.floor(Date.now() / 86400000) % QUOTES.length]);
     (async () => {
@@ -181,6 +194,8 @@ export default function Dashboard() {
     return <div className="min-h-screen bg-ink-2"><PageSkeleton label="Самбар ачаалж байна…" /></div>;
   }
 
+  const done = doneIds.length;
+  const doneByMod = doneByModule(doneIds);
   const pct = Math.round((Math.min(done, TOTAL_LESSONS) / TOTAL_LESSONS) * 100);
   const started = done > 0;
   const finished = done >= TOTAL_LESSONS;
@@ -246,7 +261,12 @@ export default function Dashboard() {
                     <div className="h-full rounded-full bg-brand transition-[width] duration-700" style={{ width: `${pct}%` }} />
                   </div>
                   <p className="mt-1.5 text-xs text-muted">{done} / {TOTAL_LESSONS} хичээл дууссан · {pct}%</p>
-                  <a href="/learn" className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 py-4 text-base font-bold shadow-lg shadow-violet-500/30 transition hover:opacity-90 sm:w-auto">
+                  {last && !finished && (
+                    <p className="mt-3 text-sm text-muted">
+                      Сүүлд үзсэн: <span className="font-bold text-paper">{last.id} {last.t}</span>
+                    </p>
+                  )}
+                  <a href={last && !finished ? `/learn#${last.id}` : "/learn"} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 py-4 text-base font-bold shadow-lg shadow-violet-500/30 transition hover:opacity-90 sm:w-auto">
                     <svg viewBox="0 0 24 24" fill="currentColor" className="size-5"><path d="M8 5v14l11-7z" /></svg>
                     {finished ? "Дахин үзэх" : started ? "Хичээлээ үргэлжлүүлэх" : "Хичээлээ эхлүүлэх"}
                   </a>

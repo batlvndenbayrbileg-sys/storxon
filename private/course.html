@@ -295,7 +295,7 @@ button:focus-visible, input:focus-visible, li:focus-visible { outline: 3px solid
       <button id="csBtn" class="ghost spd" aria-label="Энэ хичээлийн cheat sheet">📄<span class="csl"> Cheat sheet</span></button>
       <button id="fs" class="ghost" aria-label="Бүтэн дэлгэц"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
-    <section class="linfo" aria-label="Энэ хичээл"><div class="li-main"><div class="li-kick" id="liKick"></div><h1 class="li-ttl" id="liTtl"></h1><div class="li-meta" id="liMeta"></div></div><div class="li-act"><button class="li-cs" id="liCs">📄 Cheat sheet</button><button class="li-next" id="liNext">Дараагийн хичээл <span>→</span></button></div></section>
+    <section class="linfo" aria-label="Энэ хичээл"><div class="li-main"><div class="li-kick" id="liKick"></div><h1 class="li-ttl" id="liTtl"></h1><div class="li-meta" id="liMeta"></div></div><div class="li-act"><button class="li-done" id="liDone" aria-pressed="false">○ Дууссан гэж тэмдэглэх</button><button class="li-cs" id="liCs">📄 Cheat sheet</button><button class="li-next" id="liNext">Дараагийн хичээл <span>→</span></button></div></section>
   </div>
   <aside class="rail" aria-label="Хичээлийн жагсаалт"><div class="rail-h"><h2>Хөтөлбөр</h2><span style="display:flex;gap:6px"><button id="csAll" class="gbtn">📄 Cheat sheets</button><button id="glossBtn" class="gbtn">📖 Толь</button></span></div><div class="rail-sum" id="railSum"></div><div id="modList"></div></aside>
 </div>
@@ -712,6 +712,8 @@ body { background: radial-gradient(1200px 500px at 20% -10%, color-mix(in oklab,
 .li-act { display: flex; gap: 8px; flex-wrap: wrap; }
 .li-act button { border: 1px solid var(--chrome-line); background: var(--chrome); border-radius: 12px; padding: 10px 16px; font-weight: 700; font-size: 13.5px; white-space: nowrap; }
 .li-act button:hover { background: var(--soft); }
+.li-act .li-done[aria-pressed="true"] { color: var(--green); border-color: color-mix(in oklab, var(--green) 40%, var(--chrome-line)); background: color-mix(in oklab, var(--green) 10%, var(--chrome)); }
+.li-meta .pos { color: var(--page-fg); }
 .li-act .li-next { border: 0; color: #fff; background: var(--page-fg); } .li-act .li-next:hover { background: var(--acc); } .li-next span { display: inline-block; transition: transform .2s; } .li-next:hover span { transform: translateX(3px); }
 [data-theme="dark"] .li-act .li-next, :root:not([data-theme="light"]) .li-act .li-next { color: var(--page); }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .li-act .li-next { color: #fff; } }
@@ -7955,8 +7957,14 @@ function go(li, autoplay) {
   $("#fLesson").textContent = L.id; $("#csBtn").hidden = !L.cs; $("#wNum").textContent = L.id; $("#wTtl").textContent = L.t; $("#wMeta").textContent = `Модуль ${L.mod.n} · ${L.mod.t} · ~${L.d}`;
   if ($("#stKick")) $("#stKick").textContent = `Модуль ${L.mod.n} · Хичээл ${L.id}`, $("#stTtl").textContent = L.t, $("#stMeta").textContent = `⏱ ${L.d}  ·  ${L.s.length} хэсэг${L.cs ? "  ·  📄 cheat sheet" : ""}`;
   $("#liKick").textContent = `Модуль ${L.mod.n} · ${L.mod.t}`; $("#liTtl").innerHTML = `<span>${esc(L.id)}</span>${esc(L.t)}`;
-  const nx = LESSONS[li + 1]; $("#liMeta").innerHTML = `<span>⏱ ${esc(L.d)}</span><span>${L.s.length} хэсэг</span>${P.done[L.id] ? '<span class="ok">✓ Дууссан</span>' : ""}${nx ? `<span class="nx">Дараа нь: ${esc(nx.id)} ${esc(nx.t)}</span>` : ""}`;
-  $("#liCs").hidden = !L.cs; $("#liNext").hidden = !nx;
+  P.resumeT = 0; liMetaRender();
+  $("#liCs").hidden = !L.cs; $("#liNext").hidden = !LESSONS[li + 1];
+}
+function liMetaRender() {
+  const L = LESSONS[P.li], nx = LESSONS[P.li + 1], m = MODS.find((x) => x.n === L.mod.n), pos = m ? m.lessons.indexOf(L) + 1 : 0, mdone = m ? m.lessons.filter((l) => P.done[l.id]).length : 0;
+  $("#liMeta").innerHTML = `<span class="pos">Модуль ${L.mod.n}: ${pos} / ${m ? m.lessons.length : 0}-р хичээл</span><span>⏱ ${esc(L.d)}</span><span>${L.s.length} хэсэг</span>${m ? `<span>Энэ модульд ${mdone} / ${m.lessons.length} дууссан</span>` : ""}${P.done[L.id] ? '<span class="ok">✓ Дууссан</span>' : ""}${nx ? `<span class="nx">Дараа нь: ${esc(nx.id)} ${esc(nx.t)}</span>` : ""}`;
+  const b = $("#liDone"), on = !!P.done[L.id]; b.setAttribute("aria-pressed", on); b.textContent = on ? "✓ Дууссан" : "○ Дууссан гэж тэмдэглэх"; b.title = on ? "Дахин дарвал дуусаагүй болно" : "";
+  store.set("sx-last-info", { id: L.id, t: L.t, mod: L.mod.n });
 }
 function seek(T) { const k = findK(T); for (let j = 0; j < P.plan.length; j++) { const sp = P.plan[j]; if (sp.holdAt != null && T > sp.start + sp.holdAt + .01) P.released[j] = true; } P.T = clamp(T, 0, P.total - .001); P.jumped = true; }
 function findK(T) { for (let i = 0; i < P.plan.length; i++) if (T < P.plan[i].start + P.plan[i].dur) return i; return P.plan.length - 1; }
@@ -8134,8 +8142,28 @@ function frame(now) {
 /* ===================== UI ===================== */
 let scrubbing = false;
 function setPlaying(p) { P.playing = p; if (p && !P.started) start(); $("#play").innerHTML = p ? ICONS.svgPause : ICONS.svgPlay; $("#play").setAttribute("aria-label", p ? "Түр зогсоох" : "Тоглуулах"); if (p) { Sfx.init(); Sfx.resume(); const sp = P.plan[findK(P.T)]; if (P.holding && (sp.k.endsWith("demo") || sp.k === "audit")) P.released[findK(P.T)] = true; } }
-function start() { if (P.started) return; P.started = true; Sfx.init(); Sfx.resume(); const st = $("#start"); st.style.transition = "opacity .5s"; st.style.opacity = 0; st.style.pointerEvents = "none"; setTimeout(() => st.remove(), 600); P.T = 0; P.jumped = true; Sfx.whoosh(); }
-function markDone(id) { if (!P.done[id]) { P.done[id] = true; store.set("sx-done", P.done); renderRail(); } updProg(); }
+function start() { if (P.started) return; P.started = true; Sfx.init(); Sfx.resume(); const st = $("#start"); st.style.transition = "opacity .5s"; st.style.opacity = 0; st.style.pointerEvents = "none"; setTimeout(() => st.remove(), 600); if (P.resumeT) { seek(P.resumeT); P.resumeT = 0; } else { P.T = 0; P.jumped = true; } Sfx.whoosh(); }
+function markDone(id) { if (!P.done[id]) { P.done[id] = true; store.set("sx-done", P.done); renderRail(); Sync.push([id], true); if (LESSONS[P.li].id === id) liMetaRender(); } updProg(); }
+function unmarkDone(id) { if (P.done[id]) { delete P.done[id]; store.set("sx-done", P.done); renderRail(); Sync.push([id], false); liMetaRender(); } updProg(); }
+/* Progress follows the learner across devices: finished lessons are saved to their account (/api/progress → lesson_progress). localStorage stays the instant/offline copy. */
+const Sync = {
+  on: false,
+  async push(ids, done) { if (!this.on || !ids.length) return; try { await fetch("/api/progress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ids, done }), keepalive: true }); } catch {} },
+  async pull() {
+    try {
+      const r = await fetch("/api/progress", { cache: "no-store" }); if (!r.ok) return false;
+      const { done } = await r.json(); if (!Array.isArray(done)) return false; this.on = true;
+      const known = new Set(LESSONS.map((l) => l.id)), server = new Set(done.filter((id) => known.has(id)));
+      const localOnly = Object.keys(P.done).filter((id) => known.has(id) && !server.has(id));
+      let changed = false; server.forEach((id) => { if (!P.done[id]) { P.done[id] = true; changed = true; } });
+      if (changed) { store.set("sx-done", P.done); renderRail(); liMetaRender(); updProg(); }
+      if (localOnly.length) this.push(localOnly, true);
+      return changed;
+    } catch { return false; }
+  },
+};
+/* Resume inside a lesson: remember where the film was paused (per lesson, this device). */
+setInterval(() => { if (!P.started || !P.plan.length) return; const id = LESSONS[P.li].id; if (P.T > 5 && P.T < P.total - 4) store.set("sx-pos", { id, T: Math.round(P.T * 10) / 10 }); else if (store.get("sx-pos", {}).id === id) store.set("sx-pos", {}); }, 3000);
 function updProg() { const n = LESSONS.filter((l) => P.done[l.id]).length, pc = Math.round(n / LESSONS.length * 100); $("#progText").textContent = `${n} / ${LESSONS.length} хичээл`; $("#progPct").textContent = pc + "%"; $("#progRing").style.setProperty("--p", pc); }
 function nextScene() { const k = findK(P.T); if (k < P.plan.length - 1) { P.released[k] = true; P.T = P.plan[k + 1].start + .01; } else if (P.li < LESSONS.length - 1) go(P.li + 1); }
 function prevScene() { const k = findK(P.T), sp = P.plan[k]; if (P.T - sp.start > 2 || k === 0) { if (k === 0 && P.T - sp.start < 2 && P.li > 0) { go(P.li - 1); return; } seek(sp.start + .01); } else seek(P.plan[k - 1].start + .01); }
@@ -8157,6 +8185,7 @@ function layout() {
 new ResizeObserver(layout).observe(frameEl); layout();
 
 $("#start").onclick = () => setPlaying(true);
+$("#liDone").onclick = () => { const id = LESSONS[P.li].id; P.done[id] ? unmarkDone(id) : markDone(id); };
 $("#liCs").onclick = () => openSheet(); $("#liNext").onclick = () => { go(P.li + 1); setPlaying(true); frameEl.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
 $("#play").onclick = () => setPlaying(!P.playing);
 $("#next").onclick = () => { if (!P.started) start(); nextScene(); };
@@ -8247,10 +8276,18 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#csm").
 (function boot() {
   soundIcon(); updProg(); $("#play").innerHTML = ICONS.svgPlay; P.rate = [1, 1.25, .75].includes(store.get("sx-rate", 1)) ? store.get("sx-rate", 1) : 1; $("#speed").textContent = P.rate + "x";
   const mins = LESSONS.reduce((a, l) => a + (parseInt(l.d) || 0), 0); if (!LESSONS.some((l) => l.cs)) $("#csAll").hidden = true; $("#railSum").textContent = `${MODS.length} модуль · ${LESSONS.length} хичээл · ~${Math.round(mins / 60)} цаг суралцах`; if (!TERMS.length) $("#glossBtn").hidden = true;
+  const hadLast = localStorage.getItem("sx-last") != null;
   const hash = location.hash.slice(1), hi = LESSONS.findIndex((l) => l.id === hash);
   go(hi >= 0 ? hi : Math.min(store.get("sx-last", 0), LESSONS.length - 1));
-  if (P.li > 0 || hi >= 0) $("#stLbl").textContent = `Үргэлжлүүлэх`;
+  const pos = store.get("sx-pos", {}), resumable = pos && pos.id === LESSONS[P.li].id && pos.T > 5 && pos.T < P.total - 4;
+  if (resumable) { P.resumeT = pos.T; $("#stLbl").textContent = `Үргэлжлүүлэх · ${fmt(pos.T)}-аас`; }
+  else if (P.li > 0 || hi >= 0) $("#stLbl").textContent = `Үргэлжлүүлэх`;
   P.T = 3.2; P.jumped = true;
+  Sync.pull().then(() => {
+    if (hi >= 0 || hadLast || P.started) return;
+    const nextUp = LESSONS.findIndex((l) => !P.done[l.id]);
+    if (nextUp > 0) { go(nextUp); P.T = 3.2; P.jumped = true; $("#stLbl").textContent = "Үргэлжлүүлэх"; }
+  });
   requestAnimationFrame(frame);
 })();
 window.__sx = { P, go, seek, setPlaying, LESSONS };
