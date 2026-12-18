@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowRight,
   Check,
@@ -65,14 +66,14 @@ function Nav() {
               {label}
             </a>
           ))}
-          <a href="/playground" className="rounded-full px-3 py-1.5 font-semibold text-paper hover:bg-violet-50">
+          <Link href="/playground" className="rounded-full px-3 py-1.5 font-semibold text-paper hover:bg-violet-50">
             Хичээл
-          </a>
+          </Link>
         </nav>
         <div className="flex items-center gap-2">
-          <a href="/login" className="hidden rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold hover:border-violet-300 sm:inline-flex">
+          <Link href="/login" className="hidden rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold hover:border-violet-300 sm:inline-flex">
             Нэвтрэх
-          </a>
+          </Link>
           <a href="#register" className="btn-shine rounded-full bg-brand px-4 py-2 text-sm font-semibold shadow-md shadow-violet-500/25 transition hover:shadow-lg hover:shadow-violet-500/35 active:scale-95">
             Бүртгүүлэх
           </a>
@@ -133,12 +134,12 @@ function Hero() {
               Сургалтад бүртгүүлэх
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
             </a>
-            <a
+            <Link
               href="/playground"
               className="group inline-flex items-center justify-center gap-2 rounded-full border border-white/35 bg-white/10 px-6 py-3.5 font-semibold backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white/20 active:translate-y-0"
             >
               <PlayCircle className="size-5" aria-hidden /> Үнэгүй туршиж үзэх
-            </a>
+            </Link>
           </div>
           <ul className="hero-in mt-7 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-white/90 sm:flex sm:flex-wrap sm:gap-x-6" style={{ "--d": "320ms" } as React.CSSProperties}>
             {HERO_CHECKS.map((c) => (
@@ -509,9 +510,9 @@ function Footer() {
         <nav aria-label="Суралцах">
           <h2 className="font-semibold text-paper">Суралцах</h2>
           <ul className="mt-3 space-y-2">
-            <li><a href="/playground" className={linkCls}>Хичээлүүд</a></li>
-            <li><a href="/login" className={linkCls}>Нэвтрэх</a></li>
-            <li><a href="/signup" className={linkCls}>Бүртгүүлэх</a></li>
+            <li><Link href="/playground" className={linkCls}>Хичээлүүд</Link></li>
+            <li><Link href="/login" className={linkCls}>Нэвтрэх</Link></li>
+            <li><Link href="/signup" className={linkCls}>Бүртгүүлэх</Link></li>
             <li>
               <a href="https://instagram.com/storxon" className={linkCls} target="_blank" rel="noreferrer">
                 Instagram<span className="sr-only"> (шинэ цонхонд нээгдэнэ)</span>

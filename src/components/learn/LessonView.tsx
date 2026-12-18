@@ -856,7 +856,7 @@ function Quiz({
       {items.map((q, qi) => {
         const picked = picks[qi];
         const answered = picked !== null;
-        const correct = picked === q.answer;
+        const correct = answered && picked === q.answer;
         return (
           <div key={qi} className={qi > 0 ? "mt-5 border-t border-zinc-200 pt-4 dark:border-zinc-800" : ""}>
             <p className="mt-2 font-semibold text-zinc-900 dark:text-zinc-100">
@@ -865,12 +865,14 @@ function Quiz({
             </p>
             <div className="mt-3 space-y-2">
               {q.options.map((opt, i) => {
-                const state = !answered ? "" : i === q.answer ? "ok" : i === picked ? "bad" : "";
+                // Reveal the correct answer only once the question is answered correctly.
+                // A wrong pick highlights only that choice and stays retryable.
+                const state = !answered ? "" : correct ? (i === q.answer ? "ok" : "") : i === picked ? "bad" : "";
                 return (
                   <button
                     key={i}
                     type="button"
-                    disabled={answered}
+                    disabled={correct}
                     onClick={() => pick(qi, i)}
                     className={`block w-full rounded-lg border px-3 py-2 text-left text-sm transition ${
                       state === "ok"
@@ -894,10 +896,12 @@ function Quiz({
                     : "border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200"
                 }`}
               >
-                <p className="font-semibold">{correct ? "✅ Зөв!" : "❌ Буруу байна."}</p>
-                <p className="mt-1 font-normal">
-                  {q.explain ?? `Зөв хариулт: ${q.options[q.answer]}`}
-                </p>
+                <p className="font-semibold">{correct ? "✅ Зөв!" : "❌ Буруу байна. Өөр хариулт сонгоод дахин оролдоорой."}</p>
+                {correct && (
+                  <p className="mt-1 font-normal">
+                    {q.explain ?? `Зөв хариулт: ${q.options[q.answer]}`}
+                  </p>
+                )}
               </div>
             )}
           </div>
