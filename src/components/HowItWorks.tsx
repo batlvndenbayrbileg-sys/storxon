@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ArrowRight, BookOpen, Code2, Eye, Trophy } from "lucide-react";
 
 /**
@@ -82,12 +83,12 @@ export default function HowItWorks() {
         </div>
 
         <div className="mt-8 text-center">
-          <a
+          <Link
             href="/playground"
             className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold shadow-md shadow-violet-500/25 transition hover:opacity-90 active:scale-95"
           >
             Хичээлүүдийг үзэх <ArrowRight className="size-4" aria-hidden="true" />
-          </a>
+          </Link>
         </div>
       </div>
     </section>
